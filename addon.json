@@ -1,0 +1,6 @@
+{
+	"title": "DevKit",
+	"type": "tool",
+	"tags": [ "build" ],
+	"ignore": [ "*.md", "*.psd", ".git*" ]
+}
