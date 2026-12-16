@@ -52,7 +52,6 @@ function DK.BuildSettings( form )
 			DK.LevelNames[ DK.cvView:GetInt() ] or "?", DK.LevelNames[ DK.cvEdit:GetInt() ] or "?",
 			DK.cvLua:GetBool() and "superadmins" or "off" ) )
 	end
-	form:Button( "Open DevKit window", "devkit_menu" )
 end
 
 DK.AddTab( "settings", "Overlays & settings", "icon16/cog.png", 70, function( p )
