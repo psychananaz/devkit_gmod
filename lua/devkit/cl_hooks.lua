@@ -78,7 +78,7 @@ DK.AddTab( "hooks", "Hooks", "icon16/connect.png", 30, function( p )
 					net.SendToServer()
 				end )
 			end
-			line:Remove()
+			lv:RemoveLine( line:GetID() )
 		end ):SetIcon( "icon16/delete.png" )
 	end
 

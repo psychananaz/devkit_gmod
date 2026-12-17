@@ -83,8 +83,10 @@ DK.AddTab( "net", "Net", "icon16/transmit.png", 40, function( p )
 		local function add( realm, rows, elapsed )
 			for _, r in ipairs( rows ) do
 				if DK.Matches( filter, r[ 2 ], r[ 7 ] ) then
-					local line = lv:AddLine( realm, r[ 1 ], r[ 2 ], r[ 3 ], r[ 4 ], r[ 5 ], elapsed > 0 and math.Round( r[ 4 ] / elapsed ) or 0, r[ 6 ], r[ 7 ] )
+					local rate = elapsed > 0 and math.Round( r[ 4 ] / elapsed ) or 0
+					local line = lv:AddLine( realm, r[ 1 ], r[ 2 ], r[ 3 ], r[ 4 ], r[ 5 ], rate, r[ 6 ], r[ 7 ] )
 					line:SetSortValue( 4, r[ 3 ] ) line:SetSortValue( 5, r[ 4 ] ) line:SetSortValue( 6, r[ 5 ] )
+					line:SetSortValue( 7, rate ) line:SetSortValue( 8, r[ 6 ] )
 				end
 			end
 		end

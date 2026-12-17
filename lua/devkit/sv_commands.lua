@@ -9,13 +9,16 @@ local function validLuaPath( path )
 	return path
 end
 
--- Re-runs a Lua file. cl_ files only run on clients, sv_ files only on the
--- server, everything else on both.
+-- Re-runs a Lua file. cl_ files and client/ folders only run on clients, sv_ files and
+-- server/ folders only on the server, everything else on both.
 function DK.ReloadFile( path, ply )
 	local name = string.GetFileFromFilename( path )
 	local prefix = name:sub( 1, 3 )
-	local onServer = prefix ~= "cl_" and name ~= "cl_init.lua"
-	local onClients = prefix ~= "sv_" and name ~= "init.lua"
+	local dir = "/" .. string.GetPathFromFilename( path ):lower()
+	local clientOnly = prefix == "cl_" or name == "cl_init.lua" or dir:find( "/client/", 1, true ) ~= nil
+	local serverOnly = prefix == "sv_" or name == "init.lua" or dir:find( "/server/", 1, true ) ~= nil
+	local onServer = not clientOnly
+	local onClients = not serverOnly
 
 	DK.Log( ply, "reloaded " .. path )
 	if onServer then
@@ -80,11 +83,15 @@ DK.ServerCommand( "devkit_respawn", "edit", "Respawn all entities of a class in 
 				local frozen = IsValid( phys ) and not phys:IsMotionEnabled()
 				new:SetPos( old:GetPos() )
 				new:SetAngles( old:GetAngles() )
-				if old:GetModel() and old:GetClass() == "prop_physics" then new:SetModel( old:GetModel() ) end
+				-- Set before Spawn so engine entities get the right model; scripted ones override it in Initialize.
+				local model = old:GetModel()
+				if model and model ~= "" then new:SetModel( model ) end
 				new:Spawn()
 				new:Activate()
 				new:SetColor( old:GetColor() )
+				new:SetRenderMode( old:GetRenderMode() )
 				new:SetMaterial( old:GetMaterial() )
+				new:SetSkin( old:GetSkin() )
 				local nphys = new:GetPhysicsObject()
 				if frozen and IsValid( nphys ) then nphys:EnableMotion( false ) end
 				if IsValid( old:GetCreator() ) then new:SetCreator( old:GetCreator() ) end

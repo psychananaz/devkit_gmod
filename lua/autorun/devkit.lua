@@ -24,6 +24,7 @@ local files = {
 	"sv_perf.lua",
 	"sv_commands.lua",
 
+	"cl_skin.lua",
 	"cl_menu.lua",
 	"cl_lua.lua",
 	"cl_inspect.lua",

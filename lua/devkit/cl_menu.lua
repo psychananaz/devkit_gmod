@@ -49,7 +49,7 @@ function DK.List( parent, columns )
 		if c[ 2 ] then col:SetFixedWidth( c[ 2 ] ) end
 	end
 	lv.OnRowRightClick = function( _, _, line )
-		local m = DermaMenu()
+		local m = DK.Skin( DermaMenu() )
 		for i, c in ipairs( columns ) do
 			local text = tostring( line:GetColumnText( i ) )
 			m:AddOption( "Copy " .. c[ 1 ]:lower(), function() SetClipboardText( text ) end ):SetIcon( "icon16/page_copy.png" )
@@ -82,6 +82,7 @@ end
 
 local function build()
 	local f = vgui.Create( "DFrame" )
+	f:SetSkin( "DevKit" )
 	f:SetTitle( "DevKit " .. DK.Version )
 	f:SetSize( math.min( ScrW() * 0.7, 1200 ), math.min( ScrH() * 0.75, 800 ) )
 	f:SetMinWidth( 600 )

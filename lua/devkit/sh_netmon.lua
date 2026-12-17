@@ -10,7 +10,16 @@ M.In = M.In or {}
 M.Out = M.Out or {}
 M.Started = M.Started or 0
 
+-- The tabs poll these once a second, which would otherwise dominate the stats.
+local IGNORE = {
+	devkit_netreq = true,
+	devkit_netstats = true,
+	devkit_perfreq = true,
+	devkit_perfdata = true,
+}
+
 local function record( tbl, name, bits, who )
+	if not M.Active or IGNORE[ name:lower() ] then return end
 	local s = tbl[ name ]
 	if not s then s = { count = 0, bytes = 0, max = 0 } tbl[ name ] = s end
 	local bytes = math.ceil( bits / 8 )
@@ -24,55 +33,71 @@ local function record( tbl, name, bits, who )
 	end
 end
 
--- Originals, kept across reloads so we never wrap twice.
+-- Originals captured at install, and our replacements, kept across reloads so we never wrap twice.
 M.Orig = M.Orig or {}
-local O = M.Orig
+M.Wrap = M.Wrap or {}
+local O, W = M.Orig, M.Wrap
 
 local SENDERS = SERVER and { "Send", "SendOmit", "Broadcast", "SendPVS", "SendPAS" } or { "SendToServer" }
+local WRAPPED = { "Incoming", "ReadHeader", "Start" }
+for _, s in ipairs( SENDERS ) do WRAPPED[ #WRAPPED + 1 ] = s end
 
+-- net.Incoming is wrapped as a passthrough so other addons' wrappers still run. The message
+-- name is only known once the header is read, so the counting happens in net.ReadHeader.
 local function install()
-	if M.Installed then return end
+	if M.Installed then
+		for _, k in ipairs( WRAPPED ) do
+			if net[ k ] == O[ k ] then net[ k ] = W[ k ] end
+		end
+		return
+	end
 	M.Installed = true
 
-	O.Incoming = O.Incoming or net.Incoming
-	O.Start = O.Start or net.Start
-	for _, s in ipairs( SENDERS ) do O[ s ] = O[ s ] or net[ s ] end
+	for _, k in ipairs( WRAPPED ) do O[ k ] = net[ k ] end
 
-	-- Same as the base game's net.Incoming, with a counter added.
-	function net.Incoming( len, client )
-		local i = net.ReadHeader()
-		local name = util.NetworkIDToString( i )
-		if not name then return end
+	local inLen, inClient
+	W.Incoming = function( len, client )
+		inLen, inClient = len, client
+		local a, b = O.Incoming( len, client )
+		inLen, inClient = nil, nil
+		return a, b
+	end
 
-		record( M.In, name, len, IsValid( client ) and client:Nick() or nil )
-
-		local func = net.Receivers[ name:lower() ]
-		if not func then return end
-		len = len - 16
-		func( len, client )
+	W.ReadHeader = function()
+		local i = O.ReadHeader()
+		if inLen then
+			local name = util.NetworkIDToString( i )
+			if name then record( M.In, name, inLen, IsValid( inClient ) and inClient:Nick() or nil ) end
+			inLen, inClient = nil, nil
+		end
+		return i
 	end
 
 	local current
-	function net.Start( name, unreliable )
+	W.Start = function( name, unreliable )
 		current = name
 		return O.Start( name, unreliable )
 	end
 
 	for _, s in ipairs( SENDERS ) do
 		local orig = O[ s ]
-		net[ s ] = function( ... )
-			if current then record( M.Out, current, net.BytesWritten() * 8 ) current = nil end
+		W[ s ] = function( ... )
+			if current then record( M.Out, current, ( net.BytesWritten() or 0 ) * 8 ) current = nil end
 			return orig( ... )
 		end
 	end
+
+	for _, k in ipairs( WRAPPED ) do net[ k ] = W[ k ] end
 end
 
+-- Wrappers another addon has since wrapped again stay in place; record() ignores them while stopped.
 local function uninstall()
 	if not M.Installed then return end
-	M.Installed = false
-	net.Incoming = O.Incoming
-	net.Start = O.Start
-	for _, s in ipairs( SENDERS ) do net[ s ] = O[ s ] end
+	local all = true
+	for _, k in ipairs( WRAPPED ) do
+		if net[ k ] == W[ k ] then net[ k ] = O[ k ] else all = false end
+	end
+	M.Installed = not all
 end
 
 function M.Start()

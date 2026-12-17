@@ -54,9 +54,9 @@ local function remember(code)
     if #DK.LuaHistory > 50 then table.remove(DK.LuaHistory) end
 end
 
-function DK.RunLuaTarget(code, target)
+function DK.RunLuaTarget(code, target, noHistory)
     if code:Trim() == "" then return end
-    remember(code)
+    if not noHistory then remember(code) end
     if target == "client" then
         DK.RunClientLua(code)
         return
@@ -156,7 +156,7 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
     out:SetVerticalScrollbarEnabled(true)
     out.PerformLayout = function(s)
         s:SetFontInternal("DevKit_Mono")
-        s:SetBGColor(Color(25, 27, 31))
+        s:SetBGColor(DK.Theme.Input)
     end
     DK.LuaOutBox = out
 
@@ -175,16 +175,25 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
     end
 
     local function openSaveDialog()
-        Derma_StringRequest("Save snippet", "Name:", "", function(name)
+        DK.Skin(Derma_StringRequest("Save snippet", "Name:", "", function(name)
             name = name:Trim()
             if name == "" then return end
             DK.Snippets[name] = currentCode
             saveSnippets()
             refreshSnips()
-        end)
+        end))
+    end
+
+    local function runCode(code)
+        if isstring(code) then
+            currentCode = code
+            DK.LuaDraft = code
+        end
+        DK.RunLuaTarget(currentCode, target)
     end
 
     editor:AddFunction("gmodinterface", "OnSaveShortcut", openSaveDialog)
+    editor:AddFunction("gmodinterface", "OnRunShortcut", runCode)
     editor:AddFunction("gmodinterface", "OnThemesLoaded", function() end)
     editor:AddFunction("gmodinterface", "OnLanguages", function() end)
     editor:AddFunction("gmodinterface", "OpenURL", function(url) gui.OpenURL(url) end)
@@ -195,14 +204,30 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
     editor:AddFunction("gmodinterface", "OnReady", function()
         editorReady = true
         -- Capture phase so Monaco never sees the keystroke and Chromium's own save page action is suppressed.
+        -- The code is read from the model directly because OnCode may lag behind the last keystrokes.
         editor:QueueJavascript([[
-            document.addEventListener("keydown", function(e) {
-                if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.keyCode === 83 || e.key === "s" || e.key === "S")) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    gmodinterface.OnSaveShortcut();
-                }
-            }, true);
+            if (!window.__dkKeys) {
+                window.__dkKeys = true;
+                document.addEventListener("keydown", function(e) {
+                    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+                    if (e.keyCode === 83 || e.key === "s" || e.key === "S") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        gmodinterface.OnSaveShortcut();
+                    } else if (e.keyCode === 13 || e.key === "Enter") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        var code = null;
+                        if (typeof monaco !== "undefined") {
+                            var eds = monaco.editor.getEditors ? monaco.editor.getEditors() : [];
+                            var models = monaco.editor.getModels();
+                            if (eds.length > 0 && eds[0].getModel()) code = eds[0].getValue();
+                            else if (models.length > 0) code = models[0].getValue();
+                        }
+                        gmodinterface.OnRunShortcut(code);
+                    }
+                }, true);
+            }
         ]])
         if currentCode ~= "" then
             editor:QueueJavascript("gmodinterface.SetCode(" .. util.TableToJSON({ currentCode }) .. "[0]);")
@@ -216,8 +241,49 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
 
     editor:OpenURL("https://metastruct.github.io/gmod-monaco/")
 
+    -- Monaco is loaded from the web, so without a connection the tab would have no editor at all.
+    -- The wait only counts while the tab is visible because DHTML does not run its queue when hidden.
+    local waited = 0
+    p.Think = function()
+        if editorReady or not IsValid(editor) then
+            p.Think = nil
+            return
+        end
+        waited = waited + RealFrameTime()
+        if waited < 8 then return end
+        p.Think = nil
+        local fallback = vgui.Create("DTextEntry", split)
+        fallback:SetMultiline(true)
+        fallback:SetFont("DevKit_Mono")
+        fallback:SetUpdateOnType(true)
+        fallback:SetValue(currentCode)
+        fallback.OnValueChange = function(_, v)
+            currentCode = v
+            DK.LuaDraft = v
+        end
+        fallback.OnKeyCodeTyped = function(s, key)
+            if input.IsControlDown() and key == KEY_ENTER then
+                runCode(s:GetValue())
+                return true
+            end
+            if input.IsControlDown() and key == KEY_S then
+                openSaveDialog()
+                return true
+            end
+            return vgui.GetControlTable("DTextEntry").OnKeyCodeTyped(s, key)
+        end
+        setEditorCode = function(code)
+            currentCode = code
+            DK.LuaDraft = code
+            fallback:SetValue(code)
+        end
+        split:SetTop(fallback)
+        editor:Remove()
+        DK.LuaOutput(DK.ColorError, "The Monaco editor could not be loaded, so a plain text editor is used instead", "")
+    end
+
     DK.Button(bar, "Run", "icon16/control_play_blue.png", function()
-        DK.RunLuaTarget(currentCode, target)
+        runCode()
     end, 70)
 
     local combo = vgui.Create("DComboBox", bar)
@@ -228,7 +294,7 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
     combo.OnSelect = function(_, _, _, data) target = data end
 
     DK.Button(bar, "Bench", "icon16/time.png", function()
-        Derma_StringRequest("Benchmark", "How many runs? (runs on the selected target: client or server)", "10000",
+        DK.Skin(Derma_StringRequest("Benchmark", "How many runs? (runs on the selected target: client or server)", "10000",
             function(txt)
                 local n = math.Clamp(math.floor(tonumber(txt) or 0), 1, 10000000)
                 if currentCode:Trim() == "" then return end
@@ -236,13 +302,14 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
                     DK.BenchClient(currentCode, n)
                 else
                     DK.RunLuaTarget(
-                        "print( select( 2, dk.BenchLua( " .. string.format("%q", currentCode) .. ", " .. n .. ", me ) ) )", 0)
+                        "print( select( 2, dk.BenchLua( " .. string.format("%q", currentCode) .. ", " .. n .. ", me ) ) )", 0,
+                        true)
                 end
-            end)
+            end))
     end, 76)
 
     DK.Button(bar, "History", "icon16/clock.png", function()
-        local m = DermaMenu()
+        local m = DK.Skin(DermaMenu())
         if #DK.LuaHistory == 0 then m:AddOption("(nothing run yet)") end
         for _, code in ipairs(DK.LuaHistory) do
             local label = code:gsub("%s+", " "):sub(1, 70)
@@ -265,7 +332,7 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
     end
     snips.OnRowRightClick = function(_, _, line)
         local name = line:GetColumnText(1)
-        local m = DermaMenu()
+        local m = DK.Skin(DermaMenu())
         m:AddOption("Load", function() setEditorCode(DK.Snippets[name] or "") end):SetIcon("icon16/folder_page.png")
         m:AddOption("Run on client", function() DK.RunLuaTarget(DK.Snippets[name] or "", "client") end):SetIcon(
             "icon16/control_play.png")

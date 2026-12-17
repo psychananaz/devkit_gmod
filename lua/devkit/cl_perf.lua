@@ -6,7 +6,7 @@ local DK = DEVKIT
 
 local cvPerf = CreateClientConVar( "devkit_perf", "0", true, false, "Show the DevKit performance HUD", 0, 1 )
 
-local SAMPLES = 150
+local SAMPLES = 300
 local frames, head = {}, 0
 local server = nil
 local nextReq = 0
@@ -23,7 +23,7 @@ net.Receive( "devkit_PerfData", function()
 	}
 end )
 
-local BG = Color( 15, 17, 20, 210 )
+local BG = Color( 15, 17, 20, 230 )
 local GRAPH = Color( 120, 220, 120 )
 local GRAPH_BAD = Color( 255, 110, 90 )
 
@@ -45,9 +45,10 @@ hook.Add( "HUDPaint", "devkit_Perf", function()
 
 	local lines = {
 		string.format( "FPS %d   frame %.1f ms (worst %.1f)", avg > 0 and math.Round( 1 / avg ) or 0, avg * 1000, worst * 1000 ),
-		string.format( "Client Lua %.1f MB   entities %d", collectgarbage( "count" ) / 1024, #ents.GetAll() ),
+		string.format( "Client Lua %.1f MB   entities %d", collectgarbage( "count" ) / 1024, ents.GetCount() ),
 		string.format( "Ping %d ms", LocalPlayer():Ping() ),
 	}
+    
 	if server and RealTime() - server.at < 3 then
 		lines[ #lines + 1 ] = string.format( "Server tick %.0f/s  interval %.1f ms (worst %.1f)", server.tickrate, server.tickAvg, server.tickMax )
 		lines[ #lines + 1 ] = string.format( "Server Lua %.1f MB   ents %d  edicts %d", server.luaMem, server.ents, server.edicts )

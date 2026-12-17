@@ -21,16 +21,16 @@ local EDIT_ACTIONS = {
 	{ "fire", "Fire input (input param)" },
 }
 
--- Which inspector rows can be edited, and with which action.
+-- Keyed by section as well as key because names repeat: the Physics "Material" is a surface property, not a material path.
 local ROW_ACTION = {
-	Pos = "pos",
-	Angles = "ang",
-	Color = "color",
-	Material = "material",
-	Model = "model",
-	Skin = "skin",
-	Health = "health",
-	Mass = "mass",
+	["Transform/Pos"] = "pos",
+	["Transform/Angles"] = "ang",
+	["General/Color"] = "color",
+	["General/Material"] = "material",
+	["General/Model"] = "model",
+	["General/Skin"] = "skin",
+	["General/Health"] = "health",
+	["Physics/Mass"] = "mass",
 }
 
 local function numbersOnly(s)
@@ -39,6 +39,30 @@ local function numbersOnly(s)
 		nums[#nums + 1] = n
 	end
 	return table.concat(nums, " ")
+end
+
+-- Returns the edit action and the value to prefill for an inspector row, or nil.
+local function rowEdit(section, key, v)
+	if section == "KeyValues" then
+		return "keyvalue", key .. " " .. v
+	end
+	if section == "Model" then
+		local id = key:match("^Bodygroup (%d+)")
+		if id then
+			return "bodygroup", id .. " " .. (v:match("^%d+") or "0")
+		end
+		return
+	end
+	local act = ROW_ACTION[section .. "/" .. key]
+	if not act then
+		return
+	end
+	if act == "pos" or act == "ang" or act == "color" then
+		v = numbersOnly(v)
+	elseif act == "health" then
+		v = v:match("^%-?%d+") or v
+	end
+	return act, v
 end
 
 function DK.RequestInspect(ent)
@@ -221,16 +245,15 @@ DK.AddTab("inspect", "Inspector", "icon16/magnifier.png", 20, function(p)
 	end, 64)
 	local removeBtn = DK.Button(row2, "Remove", "icon16/delete.png", function()
 		local e = DK.InspectTarget
-		Derma_Query("Remove " .. DK.EntString(e) .. "?", "DevKit", "Remove", function()
+		DK.Skin(Derma_Query("Remove " .. DK.EntString(e) .. "?", "DevKit", "Remove", function()
 			DK.SendEdit(e, "remove", "")
-		end, "Cancel")
+		end, "Cancel"))
 	end, 76)
 	removeBtn:Dock(RIGHT)
 
 	local lv = DK.List(p, { { "Realm", 54 }, { "Section", 100 }, { "Key", 200 }, { "Value" } })
 	lv.DoDoubleClick = function(_, _, line)
-		local key = line:GetColumnText(3)
-		local act = ROW_ACTION[key]
+		local act, v = rowEdit(line:GetColumnText(2), line:GetColumnText(3), line:GetColumnText(4))
 		if not act then
 			return
 		end
@@ -238,13 +261,6 @@ DK.AddTab("inspect", "Inspector", "icon16/magnifier.png", 20, function(p)
 			if a[1] == act then
 				action:ChooseOptionID(i)
 			end
-		end
-		local v = line:GetColumnText(4)
-		if act == "pos" or act == "ang" or act == "color" then
-			v = numbersOnly(v)
-		end
-		if act == "health" then
-			v = v:match("^%-?%d+") or v
 		end
 		value:SetValue(v)
 		value:RequestFocus()
