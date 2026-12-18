@@ -73,7 +73,7 @@ if CLIENT then
 		local DK = DEVKIT
 		local S = DK.ToolState
 		local a = S.measureA
-		if not a then
+        if not a then
 			DK.ToolHUDBox( { "Left click to set point A" } )
 			return
 		end

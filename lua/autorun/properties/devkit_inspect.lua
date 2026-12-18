@@ -9,7 +9,9 @@ properties.Add( "devkit_inspect", {
 	PrependSpacer = true,
 
 	Filter = function( self, ent, ply )
-		return IsValid( ent ) and DEVKIT ~= nil
+        if !IsValid(ent) or !DEVKIT then return false end
+        if !gamemode.Call("CanProperty", ply, "devkit_inspect", ent) then return false end
+        return true
 	end,
 
 	Action = function( self, ent )

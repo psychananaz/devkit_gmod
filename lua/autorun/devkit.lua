@@ -2,11 +2,13 @@ if SERVER then AddCSLuaFile() end
 
 local DIR = "devkit/"
 
+
 // required for load order
 local files = {
+    -- must load first
 	"sh_core.lua",
 	"sv_net.lua",
-
+	-- client AND server
 	"sh_luarun.lua",
 	"sh_debugdraw.lua",
 	"sh_inspect.lua",
@@ -14,7 +16,7 @@ local files = {
 	"sh_netmon.lua",
 	"sh_profiler.lua",
 	"sh_errors.lua",
-
+	-- server
 	"sv_lua.lua",
 	"sv_inspect.lua",
 	"sv_hooks.lua",
@@ -23,7 +25,7 @@ local files = {
 	"sv_errors.lua",
 	"sv_perf.lua",
 	"sv_commands.lua",
-
+	-- client
 	"cl_skin.lua",
 	"cl_menu.lua",
 	"cl_lua.lua",
