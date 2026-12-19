@@ -94,11 +94,11 @@ end
 
 -- True only for the world entity (safe to call on NULL or removed entities).
 function DK.IsWorld(ent)
-    return IsEntity(ent) and ent == game.GetWorld()
+    return isentity(ent) and ent == game.GetWorld()
 end
 
 function DK.EntString(ent)
-    if not IsEntity(ent) then return tostring(ent) end
+    if not isentity(ent) then return tostring(ent) end
     if DK.IsWorld(ent) then return "[0] worldspawn" end
     if not IsValid(ent) then return "NULL" end
     if ent:IsPlayer() then return string.format("[%d] %s (%s)", ent:EntIndex(), ent:Nick(), ent:SteamID()) end
