@@ -51,6 +51,7 @@ DK.AddTab("hooks", "Hooks", "icon16/connect.png", 30, function(p)
         c:SetValue(get())
         c:SizeToContents()
         c:DockMargin(4, 5, 8, 0)
+        ---@diagnostic disable-next-line: inject-field
         c.OnChange = function(_, v)
             set(v)
             DK.RefreshHooks()
