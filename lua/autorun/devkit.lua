@@ -2,49 +2,49 @@ if SERVER then AddCSLuaFile() end
 
 local DIR = "devkit/"
 
-
-// required for load order
+-- Grouped by realm, not by feature: sv_ and cl_ files grab tables from sh_ files
+-- and call DK.Receive / DK.AddTab as they load, so every sh_ file must run first.
 local files = {
-    -- must load first
-	"sh_core.lua",
-	"sv_net.lua",
+	-- must load first
+	"core/sh_core.lua",
+	"core/sv_net.lua",
 	-- client AND server
-	"sh_luarun.lua",
-	"sh_debugdraw.lua",
-	"sh_inspect.lua",
-	"sh_hooks.lua",
-	"sh_netmon.lua",
-	"sh_profiler.lua",
-	"sh_errors.lua",
+	"luarun/sh_luarun.lua",
+	"debugdraw/sh_debugdraw.lua",
+	"inspector/sh_inspector.lua",
+	"hooks/sh_hooks.lua",
+	"netmon/sh_netmon.lua",
+	"profiler/sh_profiler.lua",
+	"errors/sh_errors.lua",
 	-- server
-	"sv_lua.lua",
-	"sv_inspect.lua",
-	"sv_hooks.lua",
-	"sv_netmon.lua",
-	"sv_profiler.lua",
-	"sv_errors.lua",
-	"sv_perf.lua",
-	"sv_commands.lua",
+	"luarun/sv_luarun.lua",
+	"inspector/sv_inspector.lua",
+	"hooks/sv_hooks.lua",
+	"netmon/sv_netmon.lua",
+	"profiler/sv_profiler.lua",
+	"errors/sv_errors.lua",
+	"perf/sv_perf.lua",
+	"commands/sv_commands.lua",
 	-- client
-	"cl_skin.lua",
-	"cl_menu.lua",
-	"cl_lua.lua",
-	"cl_inspect.lua",
-	"cl_hooks.lua",
-	"cl_netmon.lua",
-	"cl_profiler.lua",
-	"cl_errors.lua",
-	"cl_perf.lua",
-	"cl_watch.lua",
-	"cl_overlays.lua",
-	"cl_tools.lua",
-	"cl_settings.lua",
-	"cl_commands.lua",
+	"ui/cl_skin.lua",
+	"ui/cl_menu.lua",
+	"luarun/cl_luarun.lua",
+	"inspector/cl_inspector.lua",
+	"hooks/cl_hooks.lua",
+	"netmon/cl_netmon.lua",
+	"profiler/cl_profiler.lua",
+	"errors/cl_errors.lua",
+	"perf/cl_perf.lua",
+	"watch/cl_watch.lua",
+	"overlays/cl_overlays.lua",
+	"toolgun/cl_toolgun.lua",
+	"ui/cl_settings.lua",
+	"commands/cl_commands.lua",
 }
 
 for _, name in ipairs( files ) do
 	local path = DIR .. name
-	local prefix = string.sub( name, 1, 3 )
+	local prefix = string.sub( string.GetFileFromFilename( path ), 1, 3 )
 
 	if prefix == "cl_" then
 		if SERVER then AddCSLuaFile( path ) else include( path ) end
