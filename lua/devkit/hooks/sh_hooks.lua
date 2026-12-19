@@ -1,4 +1,4 @@
--- Lists every hook in the current realm with where its function was defined.
+-- Lists every hook in the realm it is called from: rows of { event, id, removable, source }.
 
 local DK = DEVKIT
 
@@ -18,7 +18,7 @@ function DK.HookList()
     return rows
 end
 
--- Removes a hook that has a string identifier. Returns true if it existed.
+-- Removes a hook that has a string identifier. Returns true if it was removed.
 function DK.RemoveHook(event, id)
     local hooks = hook.GetTable()[event]
     if not hooks or hooks[id] == nil then return false end
@@ -26,7 +26,7 @@ function DK.RemoveHook(event, id)
     return true
 end
 
--- Lists net receivers in this realm: rows of { name, source }.
+-- Lists net receivers in the realm called from: rows of { name, source }.
 function DK.NetReceiverList()
     local rows = {}
     for name, fn in pairs(net.Receivers) do

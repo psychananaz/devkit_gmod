@@ -1,6 +1,4 @@
--- Performance HUD: FPS, frame time graph, Lua memory, entity counts and,
--- with view permission, the server's tick timing and memory.
--- Toggle: devkit_perf 1/0
+-- Performance HUD for DevKit. (client-side)
 local DK = DEVKIT
 local cvPerf = CreateClientConVar("devkit_perf", "0", true, false, "Show the DevKit performance HUD", 0, 1)
 local cvPerfGraph = CreateClientConVar("devkit_perf_graph", "1", true, false,

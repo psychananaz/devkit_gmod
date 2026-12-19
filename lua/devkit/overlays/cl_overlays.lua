@@ -1,5 +1,4 @@
--- Visual debug overlays, each toggled by a client convar (also in the
--- Overlays tab and Utilities > DevKit):
+-- Visual debug overlays:
 --   devkit_ov_trace        crosshair info: hit position, normal, texture, entity
 --   devkit_ov_bbox         bounding boxes of nearby entities
 --   devkit_ov_names        class and index labels on nearby entities

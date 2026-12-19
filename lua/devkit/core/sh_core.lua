@@ -197,17 +197,20 @@ end
 -- decompresses data sent by clients)
 ------------------------------------------------------------------------
 
-local MAX_BYTES = 60000
+local MAX_BYTES = 60000 -- Maximum number of bytes allowed for compressed table data before truncation.
 
+-- Writes a compressed table to the network. If the table is too large, it will be truncated.
 function DK.WriteTable(tbl)
     local data = util.Compress(util.TableToJSON(tbl) or "{}") or ""
     if #data > MAX_BYTES then
         data = util.Compress(util.TableToJSON({ truncated = true }))
     end
-    net.WriteUInt(#data, 16)
+    net.WriteUInt(#data, 16) -- 16 bits is probably enough for most cases (max 65535)
     net.WriteData(data, #data)
 end
 
+-- Reads a compressed table from the network.
+-- Returns an empty table if the data is invalid or truncated.
 function DK.ReadTable()
     local len = net.ReadUInt(16)
     if len == 0 then return {} end

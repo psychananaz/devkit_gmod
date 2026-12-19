@@ -3,6 +3,7 @@
 -- Right click: copy the entity's model, position and angles as Lua
 --              (or the hit position and surface angle on the world).
 -- Reload: draw the entity's bounds, axes and the trace for 10 seconds.
+-- TODO: maybe draw indefinitely instead of just 10 seconds?
 
 TOOL.Category = "DevKit"
 TOOL.Name = "#tool.devkit_inspector.name"

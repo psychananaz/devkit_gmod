@@ -1,7 +1,9 @@
--- Server side of the Hooks tab.
+-- Server side of the HOOKS TAB.
+-- NOT the hooks used by this
 
 local DK = DEVKIT
 
+-- Send the list of hooks and net receivers to the client.
 DK.Receive("devkit_HooksReq", "view", 0.5, function(len, ply)
     net.Start("devkit_HookList")
     DK.WriteTable({ hooks = DK.HookList(), receivers = DK.NetReceiverList() })

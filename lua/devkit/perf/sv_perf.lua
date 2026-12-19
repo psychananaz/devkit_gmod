@@ -1,5 +1,3 @@
--- Server performance numbers for the perf HUD and devkit_perf_sv.
-
 local DK = DEVKIT
 
 -- Measures the real time between ticks over the last second.

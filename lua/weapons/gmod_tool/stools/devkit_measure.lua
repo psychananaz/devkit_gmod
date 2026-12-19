@@ -1,7 +1,3 @@
--- DevKit Measure toolgun mode.
--- Left click: set point A.  Right click: set point B.  When both are set,
--- prints distance, offset and angle.  Reload: clear.  Snap rounds points to a grid.
-
 TOOL.Category = "DevKit"
 TOOL.Name = "#tool.devkit_measure.name"
 TOOL.ClientConVar = { snap = "0" }

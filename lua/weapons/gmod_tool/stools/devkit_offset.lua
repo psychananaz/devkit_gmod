@@ -1,10 +1,5 @@
 -- DevKit Offset toolgun mode: find positions relative to an entity, for
 -- seat offsets, attachment points, spawn positions and so on.
--- Left click: pick the base entity.
--- Right click: copy the local position and angle of what you hit,
---              relative to the base (another entity's pos/ang, or the hit
---              point with the surface angle).
--- Reload: clear the base.
 
 TOOL.Category = "DevKit"
 TOOL.Name = "#tool.devkit_offset.name"

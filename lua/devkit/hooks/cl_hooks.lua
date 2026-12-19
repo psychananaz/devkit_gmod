@@ -1,12 +1,10 @@
--- Hooks tab: every hook and net receiver on your client and the server,
--- where each was defined, and a way to remove them.
--- Console: devkit_hooks_cl [filter], devkit_hook_remove_cl <event> <id>
--- (devkit_hooks_sv and devkit_hook_remove_sv live on the server).
+-- same as sh_hooks.lua but client
 
 local DK = DEVKIT
 
 DK.ServerHooks = DK.ServerHooks or { hooks = {}, receivers = {} }
 
+-- Receive the list of hooks and net receivers from the server.
 net.Receive("devkit_HookList", function()
     DK.ServerHooks = DK.ReadTable()
     if DK.RefreshHooks then DK.RefreshHooks() end
