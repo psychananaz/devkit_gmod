@@ -1,0 +1,16 @@
+{
+    "runtime.version": "LuaJIT",
+    "runtime.nonstandardSymbol": [
+        "//",
+        "/**/",
+        "!",
+        "!=",
+        "&&",
+        "||",
+        "continue"
+    ],
+    "workspace.library": ["/home/timpa/.local/share/glua-api/library"],
+    "runtime.plugin": ["/home/timpa/.local/share/glua-api/plugin.lua"],
+    "workspace.checkThirdParty": true,
+    "diagnostics.disable": ["duplicate-set-field"]
+}
