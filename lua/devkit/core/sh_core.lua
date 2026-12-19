@@ -123,7 +123,7 @@ function DK.Format(v, maxLen)
         s = string.format("table (%d)", table.Count(v))
     elseif t == "function" then
         s = "function " .. DK.FuncSource(v)
-    elseif IsEntity(v) then
+    elseif isentity(v) then
         s = DK.EntString(v)
     else
         s = tostring(v)
