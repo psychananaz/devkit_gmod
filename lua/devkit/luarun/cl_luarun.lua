@@ -294,7 +294,8 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
     combo.OnSelect = function(_, _, _, data) target = data end
 
     DK.Button(bar, "Bench", "icon16/time.png", function()
-        DK.Skin(Derma_StringRequest("Benchmark", "How many runs? (runs on the selected target: client or server)", "10000",
+        DK.Skin(Derma_StringRequest("Benchmark", "How many runs? (runs on the selected target: client or server)",
+            "10000",
             function(txt)
                 local n = math.Clamp(math.floor(tonumber(txt) or 0), 1, 10000000)
                 if currentCode:Trim() == "" then return end
@@ -302,7 +303,8 @@ DK.AddTab("lua", "Lua", "icon16/script_code.png", 10, function(p)
                     DK.BenchClient(currentCode, n)
                 else
                     DK.RunLuaTarget(
-                        "print( select( 2, dk.BenchLua( " .. string.format("%q", currentCode) .. ", " .. n .. ", me ) ) )", 0,
+                        "print( select( 2, dk.BenchLua( " ..
+                        string.format("%q", currentCode) .. ", " .. n .. ", me ) ) )", 0,
                         true)
                 end
             end))
