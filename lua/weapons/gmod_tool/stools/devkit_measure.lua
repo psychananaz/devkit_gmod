@@ -1,6 +1,6 @@
 -- DevKit Measure toolgun mode.
--- Left click: set point A.  Right click: set point B and print distance,
--- offset and angle.  Reload: clear.  Snap rounds points to a grid.
+-- Left click: set point A.  Right click: set point B.  When both are set,
+-- prints distance, offset and angle.  Reload: clear.  Snap rounds points to a grid.
 
 TOOL.Category = "DevKit"
 TOOL.Name = "#tool.devkit_measure.name"
@@ -10,7 +10,7 @@ if CLIENT then
 	language.Add( "tool.devkit_measure.name", "Measure" )
 	language.Add( "tool.devkit_measure.desc", "Measure distances, offsets and angles between two points" )
 	language.Add( "tool.devkit_measure.left", "Set point A" )
-	language.Add( "tool.devkit_measure.right", "Set point B and print the measurement" )
+	language.Add( "tool.devkit_measure.right", "Set point B" )
 	language.Add( "tool.devkit_measure.reload", "Clear points" )
 	TOOL.Information = { { name = "left" }, { name = "right" }, { name = "reload" } }
 end
@@ -37,32 +37,41 @@ local function describe( a, b )
 		DK.Num( d:Length() ), DK.Num( d:Length2D() ), DK.Num( d.z ), DK.Vec( d ), DK.Ang( d:Angle() ) )
 end
 
-function TOOL:LeftClick( tr )
-	if CLIENT then return true end
-	self.DevKitA, self.DevKitB = snap( self, tr.HitPos ), nil
-	sendPoints( self )
-	return true
-end
-
-function TOOL:RightClick( tr )
-	if CLIENT then return true end
-	if not self.DevKitA then return false end
-	self.DevKitB = snap( self, tr.HitPos )
-	sendPoints( self )
+local function report( self )
+	local a, b = self.DevKitA, self.DevKitB
+	if not a or not b then return end
 
 	local DK = DEVKIT
-	local a, b = self.DevKitA, self.DevKitB
 	DK.Reply( self:GetOwner(), "[DevKit] Measure A " .. DK.Vec( a ) .. "  B " .. DK.Vec( b ) .. "\n" .. describe( a, b ) )
 	if DK.Can( self:GetOwner(), "view" ) then
 		DK.Draw.Line( a, b, 15, Color( 0, 255, 200 ) )
 		DK.Draw.Cross( a, 4, 15 ) DK.Draw.Cross( b, 4, 15 )
 		DK.Draw.Text( ( a + b ) / 2, DK.Num( ( b - a ):Length() ) .. " u", 15 )
 	end
+end
+
+function TOOL:LeftClick( tr )
+	if CLIENT then return true end
+	self.DevKitA = snap( self, tr.HitPos )
+	sendPoints( self )
+	report( self )
+	return true
+end
+
+function TOOL:RightClick( tr )
+	if CLIENT then return true end
+	self.DevKitB = snap( self, tr.HitPos )
+	sendPoints( self )
+	report( self )
 	return true
 end
 
 function TOOL:Reload()
-	if CLIENT then return true end
+	if CLIENT then
+		local S = DEVKIT.ToolState
+		if S then S.measureA, S.measureB = nil, nil end
+		return true
+	end
 	self.DevKitA, self.DevKitB = nil, nil
 	sendPoints( self )
 	return true
@@ -72,15 +81,24 @@ if CLIENT then
 	function TOOL:DrawHUD()
 		local DK = DEVKIT
 		local S = DK.ToolState
-		local a = S.measureA
-        if not a then
-			DK.ToolHUDBox( { "Left click to set point A" } )
+		local a, b = S.measureA, S.measureB
+		if not a and not b then
+			DK.ToolHUDBox( { "Left click to set point A, right click to set point B" } )
 			return
 		end
-		local b = S.measureB or LocalPlayer():GetEyeTrace().HitPos
+		local header
+		if a and b then
+			header = "A -> B"
+		elseif a then
+			b = LocalPlayer():GetEyeTrace().HitPos
+			header = "A -> crosshair"
+		else
+			a = LocalPlayer():GetEyeTrace().HitPos
+			header = "crosshair -> B"
+		end
 		DK.ScreenLine( a, b, Color( 0, 255, 200 ) )
 		local lines = string.Explode( "\n", describe( a, b ) )
-		table.insert( lines, 1, S.measureB and "A -> B" or "A -> crosshair" )
+		table.insert( lines, 1, header )
 		lines[ #lines + 1 ] = "Units: 1 u ≈ 1.905 cm (a player is 72 u tall)"
 		DK.ToolHUDBox( lines )
 	end
