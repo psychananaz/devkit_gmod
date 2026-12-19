@@ -2,8 +2,6 @@
 -- Open it with devkit_inspect [entindex], the inspector toolgun, or the
 -- "Inspect (DevKit)" context menu entry.
 
-local DK = DEVKIT
-
 DK.InspectTarget = DK.InspectTarget or NULL
 DK.InspectServer = DK.InspectServer or {}
 

@@ -1,8 +1,6 @@
 -- Core of DevKit: the global table, permissions, formatting helpers and
 -- compressed table transfer used by every other file.
 
-local DK = DEVKIT
-
 DK.Version = "1.0.0"
 DK.Color = Color(90, 170, 255)
 DK.ColorWarn = Color(255, 190, 60)

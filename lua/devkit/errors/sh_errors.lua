@@ -1,7 +1,6 @@
 -- Lua error log. Collects errors in this realm (and, on the server, errors
 -- reported by clients) into a list the Errors tab shows.
 
-local DK = DEVKIT
 DK.Errors = DK.Errors or {}
 DK.ErrorIndex = DK.ErrorIndex or {}
 

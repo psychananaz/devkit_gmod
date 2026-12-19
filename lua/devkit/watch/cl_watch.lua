@@ -4,8 +4,6 @@
 --   devkit_unwatch <number|all>
 -- Saved between sessions in data/devkit/watches.json.
 
-local DK = DEVKIT
-
 local FILE = "devkit/watches.json"
 DK.Watches = DK.Watches or util.JSONToTable(file.Read(FILE, "DATA") or "") or {}
 
@@ -41,8 +39,7 @@ local function evaluate(expr)
     local fn = compiled[expr]
     if fn == nil then
         fn = CompileString("return " .. expr:sub(2), "DevKit watch", false)
-        if not isfunction(fn) then fn = false end
-        if fn then
+        if type(fn) == "function" then
             setfenv(fn, setmetatable({}, {
                 __index = function(_, k)
                     if k == "me" then return LocalPlayer() end
@@ -52,6 +49,8 @@ local function evaluate(expr)
                     return _G[k]
                 end
             }))
+        else
+            fn = false
         end
         compiled[expr] = fn
     end

@@ -2,8 +2,6 @@
 -- angles and models as Lua, list entities, and receivers for text and
 -- reload requests from the server.
 
-local DK = DEVKIT
-
 concommand.Add("devkit_http", function(_, _, args)
     local url = args[1]
     if not url then return end

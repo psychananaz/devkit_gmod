@@ -1,6 +1,5 @@
 -- Server side of the Net tab.
 
-local DK = DEVKIT
 local M = DK.NetMon
 
 local FETCH, START, STOP, RESET = 0, 1, 2, 3

@@ -1,8 +1,6 @@
 -- Errors tab and error toasts. Collects Lua errors from your client, the
 -- server and (on GMod builds with OnClientLuaError) other clients.
 
-local DK = DEVKIT
-
 CreateClientConVar("devkit_errors_forward", "1", true, true, "Receive server-side Lua errors (needs view permission)", 0,
     1)
 local cvToast = CreateClientConVar("devkit_errors_toast", "1", true, false,
@@ -13,9 +11,12 @@ local toasts = {}
 hook.Add("devkit_ErrorAdded", "devkit_Toast", function(e)
     if cvToast:GetBool() then
         table.insert(toasts, 1,
-            { text = "[" ..
-            e.realm .. (e.who ~= "" and (" " .. e.who) or "") .. "] " .. e.err:gsub("\n.*", ""):sub(1, 160), die =
-            RealTime() + 6 })
+            {
+                text = "[" ..
+                    e.realm .. (e.who ~= "" and (" " .. e.who) or "") .. "] " .. e.err:gsub("\n.*", ""):sub(1, 160),
+                die =
+                    RealTime() + 6
+            })
         if #toasts > 5 then table.remove(toasts) end
     end
     if DK.RefreshErrors then DK.RefreshErrors() end

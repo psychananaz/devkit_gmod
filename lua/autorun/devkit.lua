@@ -1,6 +1,7 @@
 if SERVER then AddCSLuaFile() end
 
 DEVKIT = DEVKIT or {}
+DK = DEVKIT
 
 local DIR = "devkit/"
 

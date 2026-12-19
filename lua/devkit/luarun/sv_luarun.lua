@@ -1,8 +1,6 @@
 -- Running Lua on the server and on clients. Superadmins only (devkit_lua_enabled
 -- turns it off entirely). Every run is logged to data/devkit/server_log.txt.
 
-local DK = DEVKIT
-
 local TARGET_SERVER, TARGET_SHARED, TARGET_CLIENTS = 0, 1, 2
 local TARGET_NAMES = { [0] = "server", [1] = "shared", [2] = "all clients" }
 

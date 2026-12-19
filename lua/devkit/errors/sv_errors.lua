@@ -1,8 +1,6 @@
 -- Server side of the Errors tab: forwards server errors (and errors other
 -- clients report) to players who can view them.
 
-local DK = DEVKIT
-
 local pending = {}
 
 local function wantsErrors(ply)

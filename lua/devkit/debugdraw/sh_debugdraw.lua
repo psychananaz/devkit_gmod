@@ -14,7 +14,6 @@
 --
 -- lifetime defaults to 5 seconds, color to yellow, ignoreZ to true (draws through walls).
 
-local DK = DEVKIT
 DK.Draw = DK.Draw or {}
 local D = DK.Draw
 
@@ -43,13 +42,32 @@ end
 
 function D.Line(a, b, life, col, noz) add({ t = LINE, a = a, b = b, life = life, col = col, noz = noz }) end
 
-function D.Box(pos, mins, maxs, ang, life, col, noz) add({ t = BOX, a = pos, mins = mins, maxs = maxs, ang = ang or
-    angle_zero, life = life, col = col, noz = noz }) end
+function D.Box(pos, mins, maxs, ang, life, col, noz)
+    add({
+        t = BOX,
+        a = pos,
+        mins = mins,
+        maxs = maxs,
+        ang = ang or
+            angle_zero,
+        life = life,
+        col = col,
+        noz = noz
+    })
+end
 
 function D.Sphere(pos, r, life, col, noz) add({ t = SPHERE, a = pos, r = r or 8, life = life, col = col, noz = noz }) end
 
-function D.Text(pos, text, life, col) add({ t = TEXT, a = pos, text = tostring(text):sub(1, 200), life = life, col = col or
-    color_white }) end
+function D.Text(pos, text, life, col)
+    add({
+        t = TEXT,
+        a = pos,
+        text = tostring(text):sub(1, 200),
+        life = life,
+        col = col or
+            color_white
+    })
+end
 
 function D.Axis(pos, ang, size, life) add({ t = AXIS, a = pos, ang = ang or angle_zero, r = size or 16, life = life }) end
 
@@ -107,8 +125,14 @@ local function writeShape(s)
 end
 
 local function readShape()
-    local s = { t = net.ReadUInt(3), a = net.ReadVector(), col = net.ReadColor(false), life = net.ReadFloat(), noz = net
-    .ReadBool() }
+    local s = {
+        t = net.ReadUInt(3),
+        a = net.ReadVector(),
+        col = net.ReadColor(false),
+        life = net.ReadFloat(),
+        noz = net
+            .ReadBool()
+    }
     if s.t == LINE then
         s.b = net.ReadVector()
     elseif s.t == BOX then

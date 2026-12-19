@@ -1,7 +1,5 @@
 -- Server console commands for reloading code and managing entities.
 
-local DK = DEVKIT
-
 local function validLuaPath(path)
     path = path:gsub("\\", "/"):gsub("^/+", ""):gsub("^lua/", "")
     if path == "" or path:find("..", 1, true) or not path:match("%.lua$") then return nil end
@@ -47,30 +45,30 @@ DK.ServerCommand("devkit_reload", "edit", "Re-run a Lua file: devkit_reload <pat
         end
         DK.ReloadFile(path, ply)
     end, function(cmd, argStr)
-    -- Autocomplete folders and files under lua/
-    local typed = argStr:Trim()
-    local dir = typed:match("^(.*/)") or ""
-    local files, dirs = file.Find(dir .. "*", "LUA")
-    local out = {}
-    for _, d in ipairs(dirs) do
-        if (dir .. d):sub(1, #typed) == typed then out[#out + 1] = cmd .. " " .. dir .. d .. "/" end
-    end
-    for _, f in ipairs(files) do
-        if f:match("%.lua$") and (dir .. f):sub(1, #typed) == typed then out[#out + 1] = cmd .. " " .. dir .. f end
-    end
-    return out
-end)
+        -- Autocomplete folders and files under lua/
+        local typed = argStr:Trim()
+        local dir = typed:match("^(.*/)") or ""
+        local files, dirs = file.Find(dir .. "*", "LUA")
+        local out = {}
+        for _, d in ipairs(dirs) do
+            if (dir .. d):sub(1, #typed) == typed then out[#out + 1] = cmd .. " " .. dir .. d .. "/" end
+        end
+        for _, f in ipairs(files) do
+            if f:match("%.lua$") and (dir .. f):sub(1, #typed) == typed then out[#out + 1] = cmd .. " " .. dir .. f end
+        end
+        return out
+    end)
 
 DK.ServerCommand("devkit_reload_addon", "edit",
     "Re-run an addon's autorun loader: devkit_reload_addon <name> (runs lua/autorun/<name>.lua)", function(ply, args)
-    local name = (args[1] or ""):gsub("[^%w_%-]", "")
-    local path = validLuaPath("autorun/" .. name .. ".lua")
-    if not path then
-        DK.Reply(ply, "[DevKit] No lua/autorun/" .. name .. ".lua")
-        return
-    end
-    DK.ReloadFile(path, ply)
-end)
+        local name = (args[1] or ""):gsub("[^%w_%-]", "")
+        local path = validLuaPath("autorun/" .. name .. ".lua")
+        if not path then
+            DK.Reply(ply, "[DevKit] No lua/autorun/" .. name .. ".lua")
+            return
+        end
+        DK.ReloadFile(path, ply)
+    end)
 
 local function findClass(pattern)
     local out = {}
@@ -123,21 +121,21 @@ DK.ServerCommand("devkit_respawn", "edit", "Respawn all entities of a class in p
 
 DK.ServerCommand("devkit_remove_class", "edit",
     "Remove all entities of a class (* wildcard allowed): devkit_remove_class <class>", function(ply, args)
-    local class = args[1]
-    if not class or class == "" then
-        DK.Reply(ply, "Usage: devkit_remove_class <class>")
-        return
-    end
-    local count = 0
-    for _, ent in ipairs(findClass(class)) do
-        if not ent:IsPlayer() and not DK.IsWorld(ent) then
-            ent:Remove()
-            count = count + 1
+        local class = args[1]
+        if not class or class == "" then
+            DK.Reply(ply, "Usage: devkit_remove_class <class>")
+            return
         end
-    end
-    DK.Log(ply, "removed " .. count .. " x " .. class)
-    DK.Reply(ply, "[DevKit] Removed " .. count .. " " .. class)
-end)
+        local count = 0
+        for _, ent in ipairs(findClass(class)) do
+            if not ent:IsPlayer() and not DK.IsWorld(ent) then
+                ent:Remove()
+                count = count + 1
+            end
+        end
+        DK.Log(ply, "removed " .. count .. " x " .. class)
+        DK.Reply(ply, "[DevKit] Removed " .. count .. " " .. class)
+    end)
 
 DK.ServerCommand("devkit_entlist", "view", "List server entities: devkit_entlist [class filter, * wildcard]",
     function(ply, args)

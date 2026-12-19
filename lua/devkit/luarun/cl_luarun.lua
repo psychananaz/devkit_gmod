@@ -1,5 +1,3 @@
-local DK = DEVKIT
-
 local TARGETS = {
     { id = "client", label = "Client (you)" },
     { id = 0,        label = "Server" },

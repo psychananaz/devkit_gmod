@@ -2,7 +2,6 @@
 -- received in this realm, with bytes and the last sender.
 -- DEVKIT.NetMon.Start() / .Stop() / .Reset() / .Snapshot()
 
-local DK = DEVKIT
 DK.NetMon = DK.NetMon or { Active = false, Log = false }
 local M = DK.NetMon
 

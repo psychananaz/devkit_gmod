@@ -8,7 +8,6 @@
 --   here   their position
 --   dk     the DEVKIT table
 
-local DK = DEVKIT
 
 local SHORTCUTS = {
     me = function(ply) return ply end,

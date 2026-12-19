@@ -10,8 +10,6 @@
 --   devkit_ov_radius       range for the "nearby" overlays
 -- Overlays that show entities through walls need "view" permission.
 
-local DK = DEVKIT
-
 DK.Overlays = {
     { "devkit_ov_trace",       "Crosshair trace info" },
     { "devkit_ov_bbox",        "Bounding boxes (nearby)" },

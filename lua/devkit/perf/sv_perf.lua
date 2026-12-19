@@ -1,5 +1,3 @@
-local DK = DEVKIT
-
 -- Measures the real time between ticks over the last second.
 local last, samples, sum, worst = SysTime(), 0, 0, 0
 local stats = { avg = 0, max = 0 }

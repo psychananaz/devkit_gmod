@@ -3,7 +3,6 @@
 -- Console: devkit_netmon_cl start|stop|reset|print|log
 -- (devkit_netmon_sv lives on the server).
 
-local DK = DEVKIT
 local M = DK.NetMon
 
 DK.ServerNet = DK.ServerNet or { active = false, elapsed = 0, rows = {} }

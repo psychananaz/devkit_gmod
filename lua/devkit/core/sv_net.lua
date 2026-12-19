@@ -1,8 +1,6 @@
 -- Registers every DevKit net message before any other server file uses one,
 -- and provides the checked receiver every server handler goes through.
 
-local DK = DEVKIT
-
 local NAMES = {
     "devkit_Console",     -- s->c  text to print in the client console
     "devkit_LuaRun",      -- c->s  run Lua on the server / clients
