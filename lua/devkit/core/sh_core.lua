@@ -1,7 +1,6 @@
 -- Core of DevKit: the global table, permissions, formatting helpers and
 -- compressed table transfer used by every other file.
 
-DEVKIT = DEVKIT or {}
 local DK = DEVKIT
 
 DK.Version = "1.0.0"

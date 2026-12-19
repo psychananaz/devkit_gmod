@@ -4,27 +4,27 @@
 local DK = DEVKIT
 
 local NAMES = {
-    "devkit_Console",  -- s->c  text to print in the client console
-    "devkit_LuaRun",   -- c->s  run Lua on the server / clients
-    "devkit_LuaResult", -- s->c  output of a Lua run
-    "devkit_LuaClient", -- s->c  Lua for clients to run
-    "devkit_Inspect",  -- c->s  request server-side entity info
+    "devkit_Console",     -- s->c  text to print in the client console
+    "devkit_LuaRun",      -- c->s  run Lua on the server / clients
+    "devkit_LuaResult",   -- s->c  output of a Lua run
+    "devkit_LuaClient",   -- s->c  Lua for clients to run
+    "devkit_Inspect",     -- c->s  request server-side entity info
     "devkit_InspectData", -- s->c  server-side entity info
-    "devkit_EntEdit",  -- c->s  change an entity
-    "devkit_HooksReq", -- c->s  request the server hook list
-    "devkit_HookList", -- s->c  server hook list
-    "devkit_HookRemove", -- c->s  remove a server hook
-    "devkit_NetReq",   -- c->s  net monitor control
-    "devkit_NetStats", -- s->c  net monitor stats
-    "devkit_ProfReq",  -- c->s  start the server profiler
-    "devkit_ProfResult", -- s->c  server profiler result
-    "devkit_ErrorsReq", -- c->s  request recent server errors
-    "devkit_Errors",   -- s->c  server errors
-    "devkit_PerfReq",  -- c->s  request server performance stats
-    "devkit_PerfData", -- s->c  server performance stats
-    "devkit_Draw",     -- s->c  debug draw shapes
-    "devkit_Reload",   -- s->c  include a Lua file on clients
-    "devkit_Tool",     -- s->c  toolgun results for the owner
+    "devkit_EntEdit",     -- c->s  change an entity
+    "devkit_HooksReq",    -- c->s  request the server hook list
+    "devkit_HookList",    -- s->c  server hook list
+    "devkit_HookRemove",  -- c->s  remove a server hook
+    "devkit_NetReq",      -- c->s  net monitor control
+    "devkit_NetStats",    -- s->c  net monitor stats
+    "devkit_ProfReq",     -- c->s  start the server profiler
+    "devkit_ProfResult",  -- s->c  server profiler result
+    "devkit_ErrorsReq",   -- c->s  request recent server errors
+    "devkit_Errors",      -- s->c  server errors
+    "devkit_PerfReq",     -- c->s  request server performance stats
+    "devkit_PerfData",    -- s->c  server performance stats
+    "devkit_Draw",        -- s->c  debug draw shapes
+    "devkit_Reload",      -- s->c  include a Lua file on clients
+    "devkit_Tool",        -- s->c  toolgun results for the owner
 }
 
 for _, name in ipairs(NAMES) do

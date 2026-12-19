@@ -1,5 +1,7 @@
 if SERVER then AddCSLuaFile() end
 
+DEVKIT = DEVKIT or {}
+
 local DIR = "devkit/"
 
 -- Grouped by realm, not by feature: sv_ and cl_ files grab tables from sh_ files
