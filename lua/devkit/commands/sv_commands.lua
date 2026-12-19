@@ -60,9 +60,15 @@ DK.ServerCommand("devkit_reload", "edit", "Re-run a Lua file: devkit_reload <pat
     end)
 
 DK.ServerCommand("devkit_reload_addon", "edit",
-    "Re-run an addon's autorun loader: devkit_reload_addon <name> (runs lua/autorun/<name>.lua)", function(ply, args)
+    "Re-run an addon's autorun loader (if found): devkit_reload_addon <name> (runs lua/autorun/<name>.lua)",
+    function(ply, args)
         local name = (args[1] or ""):gsub("[^%w_%-]", "")
-        local path = validLuaPath("autorun/" .. name .. ".lua")
+        local candidates = { name, name .. "_init", name .. "_loader" }
+        local path
+        for _, candidate in ipairs(candidates) do
+            path = validLuaPath("autorun/" .. candidate .. ".lua")
+            if path then break end
+        end
         if not path then
             DK.Reply(ply, "[DevKit] No lua/autorun/" .. name .. ".lua")
             return
