@@ -81,7 +81,7 @@ end
 
 -- Concommand that checks permissions first. The callback gets ply (NULL for the server console).
 function DK.ServerCommand(name, perm, help, fn, autocomplete)
-    concommand.Add(name, function(ply, cmd, args, argStr)
+    concommand.Add(name, function(ply, _, args, argStr)
         if IsValid(ply) and not DK.Can(ply, perm) then
             DK.Reply(ply, "[DevKit] You don't have permission for " .. name)
             return
