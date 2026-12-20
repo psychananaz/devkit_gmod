@@ -8,7 +8,7 @@ DK.ColorError = Color(255, 90, 90)
 DK.ColorOk = Color(120, 230, 120)
 
 ------------------------------------------------------------------------
--- Permissions
+-- Permissions (only the native gmod roles)
 ------------------------------------------------------------------------
 -- Levels: 0 everyone, 1 admins, 2 superadmins.
 -- "view"  read server-side info (inspector, hooks, net stats, errors, perf)
