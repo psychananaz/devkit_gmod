@@ -1,6 +1,4 @@
--- Registers every DevKit net message before any other server file uses one,
--- and provides the checked receiver every server handler goes through.
-
+-- DevKit server-side network message registration and handling with permission and rate checks.
 local NAMES = {
     "devkit_Console",     -- s->c  text to print in the client console
     "devkit_LuaRun",      -- c->s  run Lua on the server / clients
@@ -71,7 +69,8 @@ function DK.Reply(ply, text)
     end
 end
 
--- Logs powerful actions to data/devkit/server_log.txt.
+-- Log an action to the server log file and print it to the console.
+-- Log File path: data/devkit/server_log.txt
 function DK.Log(ply, text)
     local who = IsValid(ply) and (ply:Nick() .. " (" .. ply:SteamID() .. ")") or "Console"
     local line = os.date("%Y-%m-%d %H:%M:%S") .. "  " .. who .. "  " .. text:gsub("[\r\n]+", " "):sub(1, 500)
