@@ -1,3 +1,27 @@
+local Color = Color
+local CreateConVar = CreateConVar
+local IsValid = IsValid
+local LocalPlayer = LocalPlayer
+local DK = DK
+local MsgC = MsgC
+local MsgN = MsgN
+local math = math
+local string = string
+local debug = debug
+local isentity = isentity
+local game = game
+local tostring = tostring
+local hook = hook
+local type = type
+local IsColor = IsColor
+local table = table
+local ipairs = ipairs
+local pairs = pairs
+local isstring = isstring
+local isnumber = isnumber
+local util = util
+local net = net
+
 -- Core of DevKit: the global table, permissions, formatting helpers and
 -- compressed table transfer used by every other file.
 
@@ -102,10 +126,10 @@ function DK.EntString(ent)
     return string.format("[%d] %s", ent:EntIndex(), ent:GetClass())
 end
 
--- One-line description of any value, written as Lua where that makes sense.
+-- Returns a one-line string representation of any value.
 function DK.Format(v, maxLen)
     local t = type(v)
-    local s
+    local s = ""
     if t == "string" then
         s = string.format("%q", v):gsub("\\\n", "\\n")
     elseif t == "number" then
